@@ -1,7 +1,16 @@
+import { useId, useState } from "react";
+import { useData } from "../../context/DataContext";
 import Button from "../common/Button";
+import ProgressBar from "../common/ProgressBar";
+import StudentStatusList from "./StudentStatusList";
 import { formatDate, isOverdue } from "../../utils/date";
 
 export default function AssignmentRow({ assignment, onEdit, onDelete }) {
+    const { getAssignmentStats } = useData();
+    const [expanded, setExpanded] = useState(false);
+    const panelId = useId();
+
+    const stats = getAssignmentStats(assignment);
     const overdue = isOverdue(assignment.dueDate);
     const audience =
         assignment.assignedTo === "all"
@@ -64,6 +73,39 @@ export default function AssignmentRow({ assignment, onEdit, onDelete }) {
                     </dd>
                 </div>
             </dl>
+
+            {/* Class completion */}
+            <div className="mt-5">
+                <ProgressBar
+                    value={stats.submittedCount}
+                    max={stats.total}
+                    label={`${stats.submittedCount} of ${stats.total} submitted`}
+                />
+            </div>
+
+            {/* Per-student statuses */}
+            <div className="mt-4">
+                <button
+                    type="button"
+                    aria-expanded={expanded}
+                    aria-controls={panelId}
+                    onClick={() => setExpanded((v) => !v)}
+                    className="inline-flex items-center gap-1 rounded text-sm font-medium text-indigo-600 hover:text-indigo-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                >
+                    <span
+                        aria-hidden="true"
+                        className={`inline-block transition-transform ${expanded ? "rotate-90" : ""
+                            }`}
+                    >
+                        ▶
+                    </span>
+                    {expanded ? "Hide student status" : "Show student status"}
+                </button>
+
+                <div id={panelId} hidden={!expanded} className="mt-3">
+                    {expanded && <StudentStatusList rows={stats.rows} />}
+                </div>
+            </div>
         </article>
     );
 }

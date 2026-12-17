@@ -3,21 +3,36 @@ import { useAuth } from "../context/AuthContext";
 import { useData } from "../context/DataContext";
 import AssignmentCard from "../components/student/AssignmentCard";
 import SubmitConfirmModal from "../components/student/SubmitConfirmModal.jsx";
+import FilterBar from "../components/common/FilterBar";
 import ProgressBar from "../components/common/ProgressBar";
 import Spinner from "../components/common/Spinner";
 import EmptyState from "../components/common/EmptyState";
+import Button from "../components/common/Button";
+import { isOverdue } from "../utils/date";
+import {
+    BASE_SORT_OPTIONS,
+    DEFAULT_FILTERS,
+    SORTERS,
+    matchesQuery,
+} from "../utils/filters";
+
+const STATUS_OPTIONS = [
+    { value: "all", label: "All statuses" },
+    { value: "pending", label: "Pending" },
+    { value: "overdue", label: "Overdue" },
+    { value: "submitted", label: "Submitted" },
+];
 
 export default function StudentDashboard() {
     const { currentUser } = useAuth();
     const { loading, getStudentAssignments, submissions, submitAssignment } =
         useData();
 
-    // assignment waiting for final confirmation (null = dialog closed)
     const [pendingAssignment, setPendingAssignment] = useState(null);
+    const [filters, setFilters] = useState(DEFAULT_FILTERS);
 
     const assignments = getStudentAssignments(currentUser.id);
 
-    // Map: assignmentId -> this student's submission
     const submissionMap = useMemo(() => {
         const map = {};
         submissions
@@ -30,6 +45,15 @@ export default function StudentDashboard() {
 
     if (loading) return <Spinner label="Loading your assignments..." />;
 
+    const statusOf = (a) =>
+        submissionMap[a.id] ? "submitted" : isOverdue(a.dueDate) ? "overdue" : "pending";
+
+    const visible = assignments
+        .filter((a) => matchesQuery(a, filters.query))
+        .filter((a) => filters.status === "all" || statusOf(a) === filters.status)
+        .sort(SORTERS[filters.sort]);
+
+    // Progress is overall, not affected by filters
     const submittedCount = assignments.filter((a) => submissionMap[a.id]).length;
 
     const handleConfirm = () => {
@@ -64,19 +88,38 @@ export default function StudentDashboard() {
                         />
                     </section>
 
-                    <ul className="grid gap-4 md:grid-cols-2">
-                        {assignments.map((a) => (
-                            <li key={a.id} className="flex">
-                                <div className="flex w-full">
+                    <FilterBar
+                        filters={filters}
+                        onChange={setFilters}
+                        statusOptions={STATUS_OPTIONS}
+                        sortOptions={BASE_SORT_OPTIONS}
+                        shown={visible.length}
+                        total={assignments.length}
+                    />
+
+                    {visible.length === 0 ? (
+                        <EmptyState
+                            title="No matching assignments"
+                            message="Try a different search or filter."
+                            action={
+                                <Button variant="secondary" onClick={() => setFilters(DEFAULT_FILTERS)}>
+                                    Clear filters
+                                </Button>
+                            }
+                        />
+                    ) : (
+                        <ul className="grid gap-4 md:grid-cols-2">
+                            {visible.map((a) => (
+                                <li key={a.id} className="flex">
                                     <AssignmentCard
                                         assignment={a}
                                         submission={submissionMap[a.id]}
                                         onMarkSubmitted={setPendingAssignment}
                                     />
-                                </div>
-                            </li>
-                        ))}
-                    </ul>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
                 </>
             )}
 

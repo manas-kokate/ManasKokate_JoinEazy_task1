@@ -3,10 +3,31 @@ import { useAuth } from "../context/AuthContext";
 import { useData } from "../context/DataContext";
 import AssignmentForm from "../components/admin/AssignmentForm";
 import AssignmentRow from "../components/admin/AssignmentRow";
+import FilterBar from "../components/common/FilterBar";
 import Modal from "../components/common/Modal";
 import Button from "../components/common/Button";
 import Spinner from "../components/common/Spinner";
 import EmptyState from "../components/common/EmptyState";
+import { isOverdue } from "../utils/date";
+import {
+    BASE_SORT_OPTIONS,
+    DEFAULT_FILTERS,
+    SORTERS,
+    matchesQuery,
+} from "../utils/filters";
+
+const STATUS_OPTIONS = [
+    { value: "all", label: "All statuses" },
+    { value: "active", label: "In progress" },
+    { value: "overdue", label: "Overdue (incomplete)" },
+    { value: "completed", label: "Completed (100%)" },
+];
+
+const SORT_OPTIONS = [
+    ...BASE_SORT_OPTIONS,
+    { value: "progressAsc", label: "Completion: lowest first" },
+    { value: "progressDesc", label: "Completion: highest first" },
+];
 
 export default function AdminDashboard() {
     const { currentUser } = useAuth();
@@ -14,18 +35,39 @@ export default function AdminDashboard() {
         loading,
         students,
         getAdminAssignments,
+        getAssignmentStats,
         createAssignment,
         updateAssignment,
         deleteAssignment,
     } = useData();
 
     const [formOpen, setFormOpen] = useState(false);
-    const [editing, setEditing] = useState(null); // assignment or null (= create)
+    const [editing, setEditing] = useState(null);
     const [toDelete, setToDelete] = useState(null);
+    const [filters, setFilters] = useState(DEFAULT_FILTERS);
 
     if (loading) return <Spinner label="Loading assignments..." />;
 
     const assignments = getAdminAssignments(currentUser.id);
+
+    const statusOf = (a, stats) =>
+        stats.total > 0 && stats.submittedCount === stats.total
+            ? "completed"
+            : isOverdue(a.dueDate)
+                ? "overdue"
+                : "active";
+
+    const visible = assignments
+        .map((a) => ({ a, stats: getAssignmentStats(a) }))
+        .filter(({ a }) => matchesQuery(a, filters.query))
+        .filter(
+            ({ a, stats }) => filters.status === "all" || statusOf(a, stats) === filters.status
+        )
+        .sort((x, y) => {
+            if (filters.sort === "progressAsc") return x.stats.percent - y.stats.percent;
+            if (filters.sort === "progressDesc") return y.stats.percent - x.stats.percent;
+            return SORTERS[filters.sort](x.a, y.a);
+        });
 
     const openCreate = () => {
         setEditing(null);
@@ -69,17 +111,40 @@ export default function AdminDashboard() {
                     action={<Button onClick={openCreate}>+ New assignment</Button>}
                 />
             ) : (
-                <ul className="space-y-4">
-                    {assignments.map((a) => (
-                        <li key={a.id}>
-                            <AssignmentRow
-                                assignment={a}
-                                onEdit={openEdit}
-                                onDelete={setToDelete}
-                            />
-                        </li>
-                    ))}
-                </ul>
+                <>
+                    <FilterBar
+                        filters={filters}
+                        onChange={setFilters}
+                        statusOptions={STATUS_OPTIONS}
+                        sortOptions={SORT_OPTIONS}
+                        shown={visible.length}
+                        total={assignments.length}
+                    />
+
+                    {visible.length === 0 ? (
+                        <EmptyState
+                            title="No matching assignments"
+                            message="Try a different search or filter."
+                            action={
+                                <Button variant="secondary" onClick={() => setFilters(DEFAULT_FILTERS)}>
+                                    Clear filters
+                                </Button>
+                            }
+                        />
+                    ) : (
+                        <ul className="space-y-4">
+                            {visible.map(({ a }) => (
+                                <li key={a.id}>
+                                    <AssignmentRow
+                                        assignment={a}
+                                        onEdit={openEdit}
+                                        onDelete={setToDelete}
+                                    />
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </>
             )}
 
             <AssignmentForm
