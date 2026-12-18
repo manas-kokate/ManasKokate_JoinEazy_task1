@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { useAuth } from "../../context/AuthContext";
 import Button from "../common/Button";
+import ThemeToggle from "../common/ThemToggle.jsx";
 
 export default function Header() {
     const { users, currentUser, login, logout } = useAuth();
@@ -20,13 +21,13 @@ export default function Header() {
                         📚
                     </span>
                     <div className="leading-tight">
-                        <p className="font-semibold text-slate-900">Assignment Hub</p>
+                        <p className="font-semibold text-slate-900">JoinEazy Assignment Hub</p>
                         <p className="text-xs text-slate-500">{currentUser.name}</p>
                     </div>
                     <span
                         className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${isAdmin
-                                ? "bg-purple-100 text-purple-800"
-                                : "bg-sky-100 text-sky-800"
+                            ? "bg-purple-100 text-purple-800"
+                            : "bg-sky-100 text-sky-800"
                             }`}
                     >
                         {isAdmin ? "Admin" : "Student"}
@@ -35,6 +36,7 @@ export default function Header() {
 
                 {/* Switcher + logout */}
                 <div className="flex items-center gap-2">
+                    <ThemeToggle />
                     <label htmlFor={selectId} className="sr-only">
                         Switch user
                     </label>

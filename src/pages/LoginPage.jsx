@@ -1,4 +1,5 @@
 import { useAuth } from "../context/AuthContext";
+import ThemeToggle from "../components/common/ThemToggle";
 
 function UserCard({ user, onSelect }) {
     const initials = user.name
@@ -59,6 +60,9 @@ export default function LoginPage() {
     return (
         <main className="min-h-screen bg-slate-50 px-4 py-10">
             <div className="mx-auto max-w-2xl">
+                <div className="mb-4 flex justify-end">
+                    <ThemeToggle />
+                </div>
                 <header className="mb-8 text-center">
                     <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">
                         Student Assignment System

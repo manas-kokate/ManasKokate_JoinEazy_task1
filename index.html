@@ -5,7 +5,15 @@
   <meta charset="UTF-8" />
   <link rel="icon" type="image/svg+xml" href="/joineazy.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Joineazy Task</title>
+  <title>JoinEazy Assignment Hub</title>
+  <script>
+    try {
+      var t = JSON.parse(localStorage.getItem("sas:theme"));
+      if (t === "dark" || (!t && matchMedia("(prefers-color-scheme: dark)").matches)) {
+        document.documentElement.classList.add("dark");
+      }
+    } catch (e) { }
+  </script>
 </head>
 
 <body>

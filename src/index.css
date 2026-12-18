@@ -1,1 +1,124 @@
 @import "tailwindcss";
+
+/* Lets `dark:` utilities work too, driven by the .dark class on <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+html {
+    color-scheme: light;
+}
+
+html.dark {
+    color-scheme: dark;
+}
+
+body {
+    color: var(--color-slate-900);
+}
+
+dialog {
+    background-color: var(--color-white);
+    color: var(--color-slate-900);
+}
+
+/* ---------- Dark palette ---------- */
+.dark {
+    /* "white" surfaces (cards, inputs, dialogs) become dark surface */
+    --color-white: oklch(20.8% 0.042 265.755);
+
+    /* slate scale flipped */
+    --color-slate-50: oklch(12.9% 0.042 264.695);
+    --color-slate-100: oklch(24.5% 0.041 262);
+    --color-slate-200: oklch(27.9% 0.041 260.031);
+    --color-slate-300: oklch(37.2% 0.044 257.287);
+    --color-slate-400: oklch(55.4% 0.046 257.417);
+    --color-slate-500: oklch(70.4% 0.04 256.788);
+    --color-slate-600: oklch(86.9% 0.022 252.894);
+    --color-slate-700: oklch(92.9% 0.013 255.508);
+    --color-slate-800: oklch(96.8% 0.007 247.896);
+    --color-slate-900: oklch(98.4% 0.003 247.858);
+
+    /* status colors: soft tinted background, light text */
+    --color-emerald-100: color-mix(in oklab, var(--color-emerald-500) 22%, transparent);
+    --color-emerald-800: var(--color-emerald-300);
+
+    --color-amber-100: color-mix(in oklab, var(--color-amber-500) 22%, transparent);
+    --color-amber-800: var(--color-amber-300);
+
+    --color-red-50: color-mix(in oklab, var(--color-red-500) 14%, transparent);
+    --color-red-100: color-mix(in oklab, var(--color-red-500) 22%, transparent);
+    --color-red-200: color-mix(in oklab, var(--color-red-500) 35%, transparent);
+    --color-red-800: var(--color-red-300);
+
+    --color-purple-100: color-mix(in oklab, var(--color-purple-500) 22%, transparent);
+    --color-purple-800: var(--color-purple-300);
+
+    --color-sky-100: color-mix(in oklab, var(--color-sky-500) 22%, transparent);
+    --color-sky-800: var(--color-sky-300);
+
+    --color-indigo-100: color-mix(in oklab, var(--color-indigo-500) 25%, transparent);
+    --color-indigo-800: var(--color-indigo-300);
+}
+
+/* text-white must stay white (on buttons), even though --color-white changed */
+.dark .text-white {
+    color: #fff;
+}
+
+/* a few text colors that need to be lighter on dark */
+.dark .text-red-700 {
+    color: var(--color-red-400);
+}
+
+.dark .text-indigo-600,
+.dark .text-indigo-700 {
+    color: var(--color-indigo-300);
+}
+
+.dark dialog::backdrop {
+    background: rgb(0 0 0 / 0.65);
+}
+
+/* ---------- Small animations ---------- */
+@keyframes fade-in-up {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes dialog-pop {
+    from {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+article {
+    animation: fade-in-up 0.3s ease-out both;
+}
+
+dialog[open] {
+    animation: dialog-pop 0.18s ease-out;
+}
+
+/* Respect users who ask for less motion */
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
