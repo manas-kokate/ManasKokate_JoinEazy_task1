@@ -1,73 +1,69 @@
 # Assignment Hub
 
-A responsive dashboard for a student-assignment system with two roles: **Student** and **Admin (Professor)**. Built with React (Vite) and Tailwind CSS. There is no backend: all data lives in `localStorage` and survives a page refresh.
+A small dashboard where professors hand out assignments and students keep track of what they've turned in. It has two roles, Student and Admin (Professor), and everything runs in the browser. There's no backend. Data is saved in `localStorage`, so it's still there after a refresh.
 
-## Features
+I built it with React (Vite) and Tailwind CSS as a take-home project, and tried to keep the code easy to read and easy to explain.
 
-**Login and roles**
-- Mock login with seeded users (2 admins, 5 students). No password.
-- Header user switcher to jump between users without logging out.
-- Every user sees only their own data.
+## What it does
 
-**Student**
-- List of assigned work: title, description, due date, status, Drive link.
-- Two-step submission: "Yes, I have submitted" then a final confirmation dialog, then the status becomes Submitted.
-- Overall progress indicator (for example "3 of 5 submitted").
+**Logging in.** There's no real auth. You pick one of the seeded users (2 professors, 5 students) and you're in. A dropdown in the header lets you jump between users without logging out, which makes testing much faster. Each person only ever sees their own data.
 
-**Admin**
-- Create, edit and delete assignments, each with a Drive link.
-- Assign to all students or to selected students.
-- Per-student status (submitted / not submitted) and a class completion progress bar for every assignment.
-- Only assignments the admin created are visible.
+**As a student you can:**
+- See every assignment given to you, with its title, description, due date, status and Drive link.
+- Mark something as submitted. This takes two steps on purpose: click "Yes, I have submitted", then confirm in a final dialog. Only then does the status change.
+- Check your overall progress at a glance, like "3 of 5 submitted".
 
-**General**
-- Responsive on mobile and desktop.
-- Loading, empty and error states.
-- Bonus: search, status filter, sorting, overdue highlighting, dark mode, small animations, keyboard and screen-reader support.
+**As a professor you can:**
+- Create, edit and delete assignments, each with a Drive link for the actual submission.
+- Send an assignment to the whole class or to a hand-picked group.
+- See, for each assignment you created, which students have submitted and which haven't, plus a progress bar showing how far along the class is.
+- Only see your own assignments. Another professor's work stays out of sight.
+
+**Extras I added:** search, status filters, sorting, overdue highlighting, dark mode, a few small animations, and keyboard and screen-reader support. The app also has proper loading, empty and error states.
 
 ## Tech stack
 
-- React 18+ with hooks (`useState`, `useEffect`, `useMemo`, `useCallback`, `useId`)
-- Context API for shared state (no extra state library)
+- React with hooks
+- Context API for shared state (no extra state library needed)
 - Tailwind CSS v4
 - Vite
-- `localStorage` as the persistence layer
+- `localStorage` for saving data
 
-## Setup
+## Getting started
 
-Requirements: Node.js 18 or newer.
+You'll need Node.js 18 or newer.
 
 ```bash
-# 1. Install dependencies
 npm install
-
-# 2. Start the dev server
 npm run dev
-
-# 3. Build for production
-npm run build
-
-# 4. Preview the production build
-npm run preview
 ```
 
-Open the URL printed by Vite (usually http://localhost:5173).
+Then open the address Vite prints, usually http://localhost:5173.
+
+Other commands:
+
+```bash
+npm run build     # production build
+npm run preview   # preview the production build locally
+```
 
 ### Demo users
 
-| Role    | Name                  |
-| ------- | --------------------- |
-| Admin   | Prof. Meera Kulkarni  |
-| Admin   | Prof. Rohan Deshmukh  |
-| Student | Aarav Sharma          |
-| Student | Isha Patil            |
-| Student | Kabir Joshi           |
-| Student | Sneha Nair            |
-| Student | Vihaan Rao            |
+| Role    | Name                 |
+| ------- | -------------------- |
+| Admin   | Prof. Meera Kulkarni |
+| Admin   | Prof. Rohan Deshmukh |
+| Student | Aarav Sharma         |
+| Student | Isha Patil           |
+| Student | Kabir Joshi          |
+| Student | Sneha Nair           |
+| Student | Vihaan Rao           |
 
-### Resetting data
+The seed data uses dates relative to today, so there's always something overdue and something upcoming to look at. Kabir is a good student to try first, since he has an overdue assignment.
 
-All keys are prefixed with `sas:`. To restore the seed data, open DevTools, go to Application, then Local Storage, and delete the keys starting with `sas:`, then refresh. Or run this in the console:
+### Starting fresh
+
+Everything the app saves uses keys that start with `sas:`. To go back to the original seed data, paste this in the browser console and refresh:
 
 ```js
 Object.keys(localStorage)
@@ -75,12 +71,12 @@ Object.keys(localStorage)
   .forEach((k) => localStorage.removeItem(k));
 ```
 
-## Folder structure
+## How the code is organized
 
 ```
 src/
 ├── components/
-│   ├── common/            Reusable, role-agnostic UI
+│   ├── common/        Reusable UI that knows nothing about assignments
 │   │   ├── Button.jsx
 │   │   ├── EmptyState.jsx
 │   │   ├── ErrorMessage.jsx
@@ -91,89 +87,89 @@ src/
 │   │   ├── StatusBadge.jsx
 │   │   └── ThemeToggle.jsx
 │   ├── layout/
-│   │   ├── Header.jsx         Brand, role badge, user switcher, logout
-│   │   └── Layout.jsx         Page shell, skip link, global error banner
+│   │   ├── Header.jsx     Brand, role badge, user switcher, logout
+│   │   └── Layout.jsx     Page shell, skip link, global error banner
 │   ├── student/
 │   │   ├── AssignmentCard.jsx
 │   │   └── SubmitConfirmModal.jsx
 │   └── admin/
-│       ├── AssignmentForm.jsx     Create / edit modal form
-│       ├── AssignmentRow.jsx      Assignment summary + progress + expandable list
-│       └── StudentStatusList.jsx  Per-student submitted / not submitted
+│       ├── AssignmentForm.jsx      Create and edit form (in a modal)
+│       ├── AssignmentRow.jsx       One assignment, its progress, and the student list
+│       └── StudentStatusList.jsx   Who has and hasn't submitted
 ├── context/
-│   ├── AuthContext.jsx    Users, current session, login / logout
-│   ├── DataContext.jsx    Assignments, submissions, CRUD, stats
-│   └── ThemeContext.jsx   Light / dark theme
+│   ├── AuthContext.jsx    Users, who's logged in, login and logout
+│   ├── DataContext.jsx    Assignments, submissions, CRUD and stats
+│   └── ThemeContext.jsx   Light and dark mode
 ├── data/
-│   └── seed.js            Seeded users, assignments, submissions
+│   └── seed.js            The starting users, assignments and submissions
 ├── hooks/
-│   └── useLocalStorage.js State that syncs to localStorage
+│   └── useLocalStorage.js State that saves itself to localStorage
 ├── pages/
 │   ├── LoginPage.jsx
 │   ├── StudentDashboard.jsx
 │   └── AdminDashboard.jsx
 ├── utils/
-│   ├── assignment.js      isAssignedTo, getAssignedStudents, makeId
-│   ├── date.js            formatDate, isOverdue, daysUntil
+│   ├── assignment.js      Who is an assignment assigned to, id generation
+│   ├── date.js            Formatting dates, checking if overdue
 │   ├── filters.js         Search and sort helpers
-│   └── storage.js         Safe localStorage read / write
-├── App.jsx                Chooses Login / Student / Admin view
-├── index.css              Tailwind import, dark palette, animations
-└── main.jsx               Providers + render
+│   └── storage.js         Safe localStorage reading and writing
+├── App.jsx                Picks the right screen for the current user
+├── index.css              Tailwind, dark palette, animations
+└── main.jsx               Wraps the app in providers and renders it
 ```
 
-## Component architecture
+## How the components fit together
 
-### Provider tree
+The providers are nested like this:
 
 ```
 ThemeProvider
 └── AuthProvider
     └── DataProvider
         └── App
-            ├── LoginPage                       (no user)
-            └── Layout                          (user logged in)
+            ├── LoginPage                    (nobody logged in)
+            └── Layout                       (someone logged in)
                 ├── Header
-                └── StudentDashboard | AdminDashboard
+                └── StudentDashboard or AdminDashboard
 ```
 
-`DataProvider` sits inside `AuthProvider` because it needs the list of users (to know which students exist).
+`DataProvider` lives inside `AuthProvider` because it needs the list of users to know which students exist.
 
-### Layers
+I think of the code in layers:
 
-1. **Pages** (`pages/`) own screen-level state: modal open/closed, current filters, which item is being edited or deleted. They read data from context and pass plain props down.
-2. **Feature components** (`student/`, `admin/`) render one concept each (a card, a row, a form). They receive data and callbacks through props. The exception is `AssignmentRow`, which reads class stats from `DataContext` itself so it stays live when a student submits.
-3. **Common components** (`common/`) know nothing about assignments. They can be reused anywhere.
-4. **Context** holds the shared state and exposes selectors and actions. Components never touch `localStorage` directly.
-5. **Utils and hooks** hold pure logic (date math, filtering, storage), so it is easy to test.
+1. **Pages** own the state for one screen: which modal is open, what's typed in the search box, which assignment is being edited. They pull data from context and hand plain props down.
+2. **Feature components** (the `student` and `admin` folders) each draw one thing, like a card or a row or a form. The one exception is `AssignmentRow`, which asks `DataContext` for its own stats so the numbers update the moment a student submits.
+3. **Common components** are generic building blocks. You could drop them into any other project.
+4. **Context** holds the shared data and offers selectors and actions. Components never touch `localStorage` directly.
+5. **Utils and hooks** hold the plain logic (dates, filtering, storage), which keeps it easy to test.
 
-### Student submit flow
+### What happens when a student submits
 
 ```
-AssignmentCard                 StudentDashboard                 SubmitConfirmModal
-"Yes, I have submitted" ─────► setPendingAssignment(a) ───────► dialog opens
+AssignmentCard                StudentDashboard                 SubmitConfirmModal
+"Yes, I have submitted" ────► remember this assignment ──────► dialog opens
                                                                   │ Confirm
-                               submitAssignment(id, userId) ◄─────┘
-                               setPendingAssignment(null)
+                              submitAssignment(id, userId) ◄──────┘
+                              forget the assignment, close dialog
 ```
 
-Step one is the button on the card. Step two is the final dialog. Only after Confirm does `DataContext` write the submission.
+The first step is the button on the card and the second is the dialog. The submission is only written to storage after the confirm click.
 
-### Context API surface
+### What the contexts give you
 
-`AuthContext`: `users`, `currentUser`, `login(id)`, `logout()`
+`AuthContext` exposes `users`, `currentUser`, `login(id)` and `logout()`.
 
-`DataContext`:
+`DataContext` exposes:
 
-| Kind      | Members                                                                      |
-| --------- | ---------------------------------------------------------------------------- |
-| State     | `assignments`, `submissions`, `students`, `loading`, `error`, `retry()`      |
+| What      | Members                                                                             |
+| --------- | ----------------------------------------------------------------------------------- |
+| State     | `assignments`, `submissions`, `students`, `loading`, `error`, `retry()`             |
 | Selectors | `getStudentAssignments`, `getAdminAssignments`, `isSubmitted`, `getAssignmentStats` |
-| Actions   | `createAssignment`, `updateAssignment`, `deleteAssignment`, `submitAssignment` |
+| Actions   | `createAssignment`, `updateAssignment`, `deleteAssignment`, `submitAssignment`      |
 
-`getAssignmentStats(assignment)` returns `{ rows, submittedCount, total, percent }`, where each row is `{ student, submitted, submittedAt }`.
+`getAssignmentStats(assignment)` gives back `{ rows, submittedCount, total, percent }`, where each row looks like `{ student, submitted, submittedAt }`.
 
-## Data model
+## The data
 
 ```js
 User        { id, name, email, role: "admin" | "student" }
@@ -182,61 +178,48 @@ Assignment  {
   id, title, description,
   dueDate,                 // "YYYY-MM-DD"
   driveLink,
-  createdBy,               // admin user id
-  assignedTo,              // "all" | [studentId, ...]
+  createdBy,               // the admin's user id
+  assignedTo,              // "all" or [studentId, ...]
   createdAt
 }
 
 Submission  { assignmentId, studentId, submittedAt }
 ```
 
-localStorage keys: `sas:users`, `sas:assignments`, `sas:submissions`, `sas:session`, `sas:theme`.
+Saved under these keys: `sas:users`, `sas:assignments`, `sas:submissions`, `sas:session`, `sas:theme`.
 
-## Key design decisions
+## Decisions worth explaining
 
-**Submissions are a separate list, not a field on the assignment.**
-An assignment can go to many students, and each has their own status. One record per (assignment, student) makes the student view a simple lookup and the admin view a simple count. Status is derived ("does a record exist?") so it can never get out of sync.
+**Submissions are their own list.** One assignment can go to many students, and each student has their own status. So instead of storing a status on the assignment, I store one small record per student who submitted. A student's view becomes a simple lookup, and the professor's view is just a count. Status is worked out from whether a record exists, so it can't drift out of sync.
 
-**`assignedTo` is `"all"` or an array of ids.**
-"All students" stays correct if a student is added later. Selected students are stored explicitly. One helper, `isAssignedTo`, is the single source of truth for who can see what.
+**`assignedTo` is either `"all"` or a list of ids.** Using `"all"` means a new student added later is automatically included. A hand-picked group is stored explicitly. A single helper, `isAssignedTo`, is the one place that decides who gets to see an assignment.
 
-**Data isolation by selector, not by UI.**
-Students only get `getStudentAssignments(userId)`. Admins only get `getAdminAssignments(userId)` (filtered by `createdBy`). Pages never receive the full list, so there is nothing to accidentally render.
+**Privacy is enforced where the data is read, not just in the UI.** Students only ever get `getStudentAssignments(userId)`, and professors only get `getAdminAssignments(userId)`, which filters by `createdBy`. The pages never receive the full list, so there's nothing to leak by accident.
 
-**Class completion counts only currently assigned students.**
-If an admin changes the audience, stats are recomputed from the current list. Deleting an assignment also removes its submissions, so no orphan data remains.
+**Class progress only counts students who are currently assigned.** If a professor changes the audience, the numbers are recalculated from the new list. Deleting an assignment also deletes its submissions, so nothing is left behind.
 
-**Double-submit is blocked in the data layer.**
-`submitAssignment` ignores a second call for the same pair, no matter what the UI does.
+**Double submits are blocked in the data layer.** Even if the UI somehow fires twice, `submitAssignment` ignores the second call for the same student and assignment.
 
-**Overdue is derived, never stored.**
-An assignment is overdue if its due date has passed (end of that day) and it is not submitted. Student cards and admin rows turn red. Because it is computed on render, it is always correct.
+**Overdue is calculated, never stored.** An assignment counts as overdue when its due date (through the end of that day) has passed and it hasn't been submitted. Since it's computed on every render, it's always right.
 
-**Persistence through one small hook.**
-`useLocalStorage` hydrates state from storage and writes on change. `storage.js` wraps every call in try/catch, so corrupted JSON or blocked storage falls back to defaults instead of crashing the app.
+**Saving is handled by one small hook.** `useLocalStorage` loads the saved value on start and writes it back on every change. Every storage call is wrapped in try/catch, so corrupted data or blocked storage falls back to defaults instead of breaking the app.
 
-**Simulated loading and error states.**
-`DataProvider` waits briefly before showing data and checks that storage really works. If it does not, a banner with a "Try again" button appears. This gives the loading and error UI real code paths without a backend.
+**Loading and error states are real code paths.** With no backend, there's nothing to wait for, so `DataProvider` adds a short delay and checks that storage actually works. If it doesn't, a banner appears with a "Try again" button. It's a small simulation, but the UI for it is the same as it would be with a real API.
 
-**Native `<dialog>` for modals.**
-The browser supplies focus trapping, Esc to close and top-layer rendering. The component only syncs the `open` prop, handles backdrop click, and the form remounts each time it opens so fields are always fresh.
+**Modals use the native `<dialog>` element.** The browser gives us focus trapping, Esc to close and proper layering for free. The modal component just keeps the element in sync with its `open` prop. The form inside remounts each time it opens, so old input never lingers.
 
-**No router.**
-There are only three screens and the view depends on the logged-in role, so `App.jsx` renders by role. Adding React Router later would be simple.
+**No router.** There are only three screens, and which one you see depends on who's logged in, so `App.jsx` simply picks one. React Router could be added later without much trouble.
 
-**Dark mode by overriding color variables.**
-Tailwind v4 exposes its palette as CSS variables. Instead of adding `dark:` classes to every component, `index.css` flips the slate scale and tints the status colors under `.dark`. Components stay clean. A small inline script in `index.html` applies the saved theme before first paint to avoid a white flash. First visit follows the OS preference.
+**Dark mode works by changing colors, not by editing components.** Tailwind v4 exposes its palette as CSS variables, so `index.css` flips the gray scale and tints the status colors when the `dark` class is on the page. Components don't need any `dark:` classes. A tiny script in `index.html` applies the saved theme before the first paint so there's no white flash, and a first-time visitor gets whatever their operating system prefers.
 
-**Accessibility.**
-Labeled inputs and selects, `role="progressbar"` with values, `aria-expanded` on the expandable list, `aria-live` result counts, `role="alert"` for errors, a skip-to-content link, visible focus rings, descriptive `aria-label`s on icon-like actions, and `prefers-reduced-motion` support.
+**Accessibility was part of the build, not an afterthought.** Inputs and selects have labels, progress bars expose their values to screen readers, the expandable student list announces whether it's open, error messages use `role="alert"`, there's a skip-to-content link, focus rings are always visible, and animations are turned off for anyone who prefers reduced motion.
 
-**Context API instead of a state library.**
-State is small and shared by only two providers. Memoized values and callbacks keep re-renders under control.
+**Context instead of a state library.** The shared state is small and lives in just two providers. Memoized values and callbacks keep re-renders in check, so something heavier like Redux didn't seem worth it.
 
-## Possible next steps
+## Where this could go next
 
-- Real authentication and a backend API (swap `useLocalStorage` calls inside `DataContext`; components stay unchanged)
-- File upload instead of an external Drive link
-- Email or in-app reminders for upcoming due dates
-- Pagination for large classes
-- End-to-end tests with Playwright
+- Real login and a backend. The only code that would change is inside `DataContext`, where the `useLocalStorage` calls live. The components wouldn't need to change.
+- File uploads instead of an external Drive link.
+- Reminders for upcoming due dates.
+- Pagination for big classes.
+- End-to-end tests with Playwright.
